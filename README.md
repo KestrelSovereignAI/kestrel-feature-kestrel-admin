@@ -1,0 +1,77 @@
+# Kestrel Admin
+
+Give one of your Kestrel agents the job of helping you set up and extend
+Kestrel. Talk to it the way you would talk to a concierge. Start with what
+you want your agents to do.
+
+- “What could help my agent take notes on calls?”
+- “Which of those features do I already have? Help me turn one on.”
+- “Help me connect my project tracker. I only need to read tasks.”
+- “There’s no connector for our inventory service. Help me design and build one.”
+
+The role borrows the short, adaptable intake from Frinz’s original Emma
+concierge. Kestrel’s original Emma is the genesis agent and development
+orchestrator. She can also carry this role, and so can any other agent you
+select. The package does not change the selected agent’s name or identity.
+
+## Install and select the agent
+
+This initial checkout needs Core with explicit agent profile support
+(`agent_profile_includes_feature`). Install the package from a local checkout
+in the environment that runs Kestrel. On a host with a feature manifest, add
+this to `.kestrel-host-features.toml` and run `kestrel feature sync`.
+
+```toml
+[[feature]]
+name = "kestrel-admin"
+editable = "/path/to/kestrel-feature-kestrel-admin"
+```
+
+In the host’s agent configuration, add `KestrelAdminFeature` to the selected
+agent’s `features` list. Keep the other entries from its existing profile. If
+it used the default profile, also list any optional features it should retain.
+For example, this profile gives Emma model selection and the tools needed
+for general feature management and MCP connectors when installed.
+
+```toml
+[agents.emma]
+# Keep the existing agent settings, including data_dir.
+features = [
+  "KestrelAdminFeature", "BootstrapFeature", "ModelAgent",
+  "FeatureFeaturesFeature", "MCPAgent",
+]
+```
+
+Restart the selected agent and open its chat. Finish normal onboarding on a
+new agent, or use `!skip-discovery` to start with its default personality.
+Other agents that use the default profile or omit `KestrelAdminFeature` from
+their list have no admin tools or concierge prompt. The role is independent
+of the agent’s display name.
+
+## What the concierge can do
+
+| Request | How it works |
+|---|---|
+| Browse features | Search Core’s catalog and installed extension metadata. Check which features are installed, available, or active on the admin agent. |
+| Configure Kestrel | Guide setup and use available model and feature tools for authorized changes on this agent. Guide the operator through the Console for host installation, write-only settings, and actions on another agent. |
+| Connect a service | Use `MCPAgent` from `kestrel-feature-mcp` to find and connect existing MCP servers. |
+| Build a feature or native connector | Use `FeatureFeaturesFeature` from `kestrel-feature-features` and its `WorkflowsFeature` integration for proposals, scaffolding, and governed workflow runs. Add both classes to the agent’s profile for this path. |
+| Build a standalone MCP connector | Draft a scoped implementation brief. With a configured `TalonCoordinatorFeature` and user authorization, dispatch it to the user's chosen repository through Talon. Connect the reviewed server through MCP when it is ready. |
+
+The concierge reports which integrations are active. Install and configure the
+ones you need, then include them in the designated agent’s profile. The
+conversation uses existing permissions and approvals. Enter secrets in the
+operator’s credential or write-only configuration form.
+
+To check setup without a model, send `!kestrel-admin-guide` in the selected
+agent’s chat. `!kestrel-admin-catalog voice` searches for voice capabilities.
+
+## Development
+
+Install into a venv synced from the Core checkout that contains the explicit
+profile support. From the admin package checkout, run the following.
+
+```bash
+uv pip install --python /path/to/core/.venv/bin/python --no-deps -e .
+/path/to/core/.venv/bin/python -m pytest -q
+```
