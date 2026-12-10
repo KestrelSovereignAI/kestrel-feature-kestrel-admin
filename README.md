@@ -16,10 +16,12 @@ select. The package does not change the selected agent’s name or identity.
 
 ## Install and select the agent
 
-This initial checkout needs Core with explicit agent profile support
-(`agent_profile_includes_feature`). Install the package from a local checkout
-in the environment that runs Kestrel. On a host with a feature manifest, add
-this to `.kestrel-host-features.toml` and run `kestrel feature sync`.
+Use Core with the admin feature and peer administration support. From that
+Core environment, run `kestrel feature install kestrel-admin` to install
+from GitHub and record the package in your host manifest.
+
+For development from a local checkout, add this to
+`.kestrel-host-features.toml` and run `kestrel feature sync`.
 
 ```toml
 [[feature]]
@@ -67,7 +69,7 @@ For example, ask Emma “Load our inventory feature on Nellie and set its pollin
 interval to 30 seconds.” Emma checks Nellie’s feature state and requests approval for each
 change she needs to apply. Each approval covers one agent and one operation.
 The target can be busy or offline. Ask again when it is available. Features
-that need web routes mounted at startup still require a restart, and packages
+that need web routes are scheduled for the target agent's next restart. Packages
 must already be installed on the host.
 
 To check setup without a model, send `!kestrel-admin-guide` in the selected
@@ -82,3 +84,6 @@ profile support. From the admin package checkout, run the following.
 uv pip install --python /path/to/core/.venv/bin/python --no-deps -e .
 /path/to/core/.venv/bin/python -m pytest -q
 ```
+
+Before the first PyPI release, set the dependency floor to the first released
+Core version that includes peer administration and test against its wheel.
