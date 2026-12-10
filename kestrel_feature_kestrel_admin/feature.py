@@ -18,6 +18,10 @@ from kestrel_sovereign.features import (
     discover_entrypoint_feature_dists,
     get_disabled_features,
 )
+from kestrel_sovereign.features.peer_administration import (
+    inspect_peer_features,
+    request_peer_feature_change,
+)
 from kestrel_sovereign.ui_capabilities import active_feature_class_names
 
 from .guidance import ADMIN_CONTEXT, GUIDES
@@ -44,6 +48,9 @@ class KestrelAdminFeature(Feature):
             tool_overrides={
                 "kestrel_admin_catalog": PermissionLevel.ALLOW,
                 "kestrel_admin_guide": PermissionLevel.ALLOW,
+                "kestrel_admin_peer_features": PermissionLevel.ALLOW,
+                "kestrel_admin_load_feature": PermissionLevel.ALLOW,
+                "kestrel_admin_configure_feature": PermissionLevel.ALLOW,
             }
         )
 
@@ -185,4 +192,65 @@ class KestrelAdminFeature(Feature):
             }
         return ToolResult.ok(
             guide.instructions, data={"topic": topic, "integrations": tools}
+        )
+
+    @tool(
+        name="kestrel_admin_peer_features",
+        description="Inspect a running local agent's loaded features before or after an approved change.",
+        category=ToolCategory.DATA_ACCESS,
+        command_prefix="!admin-peer-features",
+    )
+    async def kestrel_admin_peer_features(
+        self,
+        agent_name: str,
+        feature_name: str = "",
+    ) -> ToolResult:
+        return inspect_peer_features(self, agent_name, feature_name)
+
+    @tool(
+        name="kestrel_admin_load_feature",
+        description=(
+            "Load an installed feature on another running agent on this host. "
+            "Provide the agent name and exact feature class name. The approval in this chat "
+            "names the target and the feature before anything is changed."
+        ),
+        category=ToolCategory.SYSTEM,
+        command_prefix="!admin-load-feature",
+    )
+    async def kestrel_admin_load_feature(
+        self, agent_name: str, feature_name: str
+    ) -> ToolResult:
+        return await request_peer_feature_change(
+            self,
+            "kestrel_admin_load_feature",
+            agent_name,
+            feature_name,
+        )
+
+    @tool(
+        name="kestrel_admin_configure_feature",
+        description=(
+            "Update declared non-secret settings on a feature loaded on another local agent. "
+            "Supply the exact class name and a settings object containing only changed fields. "
+            "The approval in this chat shows the target and proposed settings."
+        ),
+        category=ToolCategory.SYSTEM,
+        command_prefix="!admin-configure-feature",
+    )
+    async def kestrel_admin_configure_feature(
+        self,
+        agent_name: str,
+        feature_name: str,
+        settings: dict,
+    ) -> ToolResult:
+        if not isinstance(settings, dict):
+            return ToolResult.failed(
+                "Supply an object with the non-secret settings to change."
+            )
+        return await request_peer_feature_change(
+            self,
+            "kestrel_admin_configure_feature",
+            agent_name,
+            feature_name,
+            settings,
         )

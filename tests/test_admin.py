@@ -28,6 +28,9 @@ def test_installed_admin_is_only_discovered_on_the_selected_profile():
     assert {tool.schema.command_prefix for tool in admin.get_tools()} == {
         "!kestrel-admin-catalog",
         "!kestrel-admin-guide",
+        "!admin-peer-features",
+        "!admin-load-feature",
+        "!admin-configure-feature",
     }
 
     ordinary = SimpleNamespace(_allowed_features=None)

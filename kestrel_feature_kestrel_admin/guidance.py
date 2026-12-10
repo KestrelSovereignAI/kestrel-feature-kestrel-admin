@@ -32,11 +32,13 @@ GUIDES = {
         "inspect installed features. For an authorized change on this agent, "
         "use feature_add for an installed feature allowed by the agent profile "
         "and feature_configure for non-secret settings on a loaded feature. "
-        "Respect status and approval responses. Direct the sovereign operator "
-        "to the selected agent's Feature Store for installation and write-only "
-        "settings, or to that agent's host profile if the feature is excluded. "
-        "Changes to another agent belong to the operator of that agent. Explain which action "
-        "they need, then recheck status when it is visible to this agent.",
+        "For another running local agent, inspect its features with "
+        "kestrel_admin_peer_features. Use kestrel_admin_load_feature or "
+        "kestrel_admin_configure_feature from this chat and let the user decide "
+        "on the approval. Report the actual result. For write-only fields, "
+        "ask the user to enter credentials through their credential setup. "
+        "Package installation and features requiring web routes are separate "
+        "from loading an installed feature into a running agent.",
         (
             (
                 "FeatureFeaturesFeature",

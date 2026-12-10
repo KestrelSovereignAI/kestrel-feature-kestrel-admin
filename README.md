@@ -53,7 +53,7 @@ of the agent’s display name.
 | Request | How it works |
 |---|---|
 | Browse features | Search Core’s catalog and installed extension metadata. Check which features are installed, available, or active on the admin agent. |
-| Configure Kestrel | Guide setup and use available model and feature tools for authorized changes on this agent. Guide the operator through the Console for host installation, write-only settings, and actions on another agent. |
+| Configure Kestrel | Guide setup and use available model and feature tools for authorized changes. From sovereign chat, inspect another running local agent, load an installed feature, or update its non-secret settings. Review and approve the exact change in the existing chat approval dialog. |
 | Connect a service | Use `MCPAgent` from `kestrel-feature-mcp` to find and connect existing MCP servers. |
 | Build a feature or native connector | Use `FeatureFeaturesFeature` from `kestrel-feature-features` and its `WorkflowsFeature` integration for proposals, scaffolding, and governed workflow runs. Add both classes to the agent’s profile for this path. |
 | Build a standalone MCP connector | Draft a scoped implementation brief. With a configured `TalonCoordinatorFeature` and user authorization, dispatch it to the user's chosen repository through Talon. Connect the reviewed server through MCP when it is ready. |
@@ -62,6 +62,13 @@ The concierge reports which integrations are active. Install and configure the
 ones you need, then include them in the designated agent’s profile. The
 conversation uses existing permissions and approvals. Enter secrets in the
 operator’s credential or write-only configuration form.
+
+For example, ask Emma “Load our inventory feature on Nellie and set its polling
+interval to 30 seconds.” Emma checks Nellie’s feature state and requests approval for each
+change she needs to apply. Each approval covers one agent and one operation.
+The target can be busy or offline. Ask again when it is available. Features
+that need web routes mounted at startup still require a restart, and packages
+must already be installed on the host.
 
 To check setup without a model, send `!kestrel-admin-guide` in the selected
 agent’s chat. `!kestrel-admin-catalog voice` searches for voice capabilities.
