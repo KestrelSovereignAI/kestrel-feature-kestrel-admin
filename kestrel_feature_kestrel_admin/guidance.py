@@ -35,7 +35,10 @@ GUIDES = {
         "For another running local agent, inspect its features with "
         "kestrel_admin_peer_features. Use kestrel_admin_load_feature or "
         "kestrel_admin_configure_feature from this chat and let the user decide "
-        "on the approval. Report the actual result. For write-only fields, "
+        "on the approval. For peer tool permissions use kestrel_admin_set_permissions "
+        "with only the requested names and levels. Include the feature dispatcher "
+        "only when requested. Wait for the sovereign decision and report the effective "
+        "levels. Never change global Auto to resolve a tool request. For write-only fields, "
         "ask the user to enter credentials through their credential setup. "
         "Package installation and features requiring web routes are separate "
         "from loading an installed feature into a running agent.",
