@@ -1,5 +1,7 @@
 """Tools and context for the selected Kestrel administrator."""
 
+from inspect import signature
+
 from kestrel_sdk.features import (
     ContextClauseRegistration,
     FeaturePermissionDefaults,
@@ -273,7 +275,17 @@ class KestrelAdminFeature(Feature):
         self, agent_name: str, feature_name: str, permissions: dict
     ) -> ToolResult:
         if not isinstance(permissions, dict) or not permissions:
-            return ToolResult.failed("Map explicit tool names to the requested permission levels.")
+            return ToolResult.failed(
+                "Map explicit tool names to the requested permission levels."
+            )
+        # The first Core with peer administration can load and configure
+        # features. A source checkout may also have the permission operation
+        # before its version changes, so check the actual public contract.
+        if "permissions" not in signature(request_peer_feature_change).parameters:
+            return ToolResult.failed(
+                "Update Kestrel Core to a build with peer tool permission support. "
+                "No request was submitted."
+            )
         return await request_peer_feature_change(
             self,
             "kestrel_admin_set_permissions",

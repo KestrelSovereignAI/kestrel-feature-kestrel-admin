@@ -6,6 +6,7 @@ import pytest
 from kestrel_sdk.tools.result import ToolResultStatus
 from kestrel_sovereign.features import discover_features
 from kestrel_sovereign.features.model.feature import ModelAgent
+from kestrel_sovereign.features.security.permissions import PermissionStore
 
 from kestrel_feature_kestrel_admin.feature import KestrelAdminFeature
 
@@ -122,4 +123,8 @@ def test_permission_tool_proposes_changes_only_from_sovereign_chat(admin):
         )
     )
     assert result.status is ToolResultStatus.ERROR
-    assert "sovereign" in result.error.lower()
+    if hasattr(PermissionStore, "preview_permission_changes"):
+        assert "sovereign" in result.error.lower()
+    else:
+        assert "Update Kestrel Core" in result.error
+        assert "No request was submitted" in result.error

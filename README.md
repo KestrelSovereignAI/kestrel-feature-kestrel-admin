@@ -77,7 +77,8 @@ agent’s chat. `!kestrel-admin-catalog voice` searches for voice capabilities.
 
 ## Review tool permissions for another agent
 
-Use a Core checkout with the peer permission operation and named isolated tool
+Core 0.66.21 supports peer feature setup. Changing peer permissions requires
+a newer build with the peer permission operation and named isolated tool
 permissions. Install matching Core and Admin revisions together. In the
 designated admin agent’s sovereign chat, name one running local agent and
 one enabled feature. For example, ask Emma to let Claw use routine email with
@@ -113,4 +114,4 @@ uv pip install --python /path/to/core/.venv/bin/python --no-deps -e .
 ```
 
 Before the first PyPI release, set the dependency floor to the first released
-Core version that includes peer administration and test against its wheel.
+Core version that includes peer tool permission changes and test against its wheel.
