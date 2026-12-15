@@ -75,6 +75,34 @@ must already be installed on the host.
 To check setup without a model, send `!kestrel-admin-guide` in the selected
 agent’s chat. `!kestrel-admin-catalog voice` searches for voice capabilities.
 
+## Review tool permissions for another agent
+
+Core 0.66.21 supports peer feature setup. Changing peer permissions requires
+a newer build with the peer permission operation and named isolated tool
+permissions. Install matching Core and Admin revisions together. In the
+designated admin agent’s sovereign chat, name one running local agent and
+one enabled feature. For example, ask Emma to let Claw use routine email with
+global Auto off. Specify the email dispatcher, reading and sending. To use the
+same flow without a model, run these commands in that chat.
+
+```text
+!admin-peer-features Claw EmailFeature
+!admin-set-permissions Claw EmailFeature '{"email_feature":"auto","email_read":"auto","email_send":"auto"}'
+```
+
+Check the agent name and DID in the approval, then compare each current,
+proposed and effective level. Approve once to save the listed changes together.
+The approval is single-use. The settings persist across restarts. In this
+example, inbox browsing and status retain their prior settings. Global Auto
+also retains its prior setting. The send tool covers new messages as well as
+replies, subject to the email channel’s existing rules.
+
+Declining leaves the settings unchanged. If the agent or requested permissions
+change during review, inspect them again and make a new proposal. Resolve any
+temporary overrides first. You can verify the result in the target agent’s
+Security Permissions panel and audit log. To undo a change, request a new batch
+with the recorded previous levels.
+
 ## Development
 
 Install into a venv synced from the Core checkout that contains the explicit
@@ -86,4 +114,4 @@ uv pip install --python /path/to/core/.venv/bin/python --no-deps -e .
 ```
 
 Before the first PyPI release, set the dependency floor to the first released
-Core version that includes peer administration and test against its wheel.
+Core version that includes peer tool permission changes and test against its wheel.

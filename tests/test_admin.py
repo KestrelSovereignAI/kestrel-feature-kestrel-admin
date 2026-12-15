@@ -6,6 +6,7 @@ import pytest
 from kestrel_sdk.tools.result import ToolResultStatus
 from kestrel_sovereign.features import discover_features
 from kestrel_sovereign.features.model.feature import ModelAgent
+from kestrel_sovereign.features.security.permissions import PermissionStore
 
 from kestrel_feature_kestrel_admin.feature import KestrelAdminFeature
 
@@ -31,6 +32,7 @@ def test_installed_admin_is_only_discovered_on_the_selected_profile():
         "!admin-peer-features",
         "!admin-load-feature",
         "!admin-configure-feature",
+        "!admin-set-permissions",
     }
 
     ordinary = SimpleNamespace(_allowed_features=None)
@@ -101,3 +103,28 @@ def test_guide_reports_only_tools_on_active_integrations(admin):
         asyncio.run(admin.kestrel_admin_guide("unknown")).status
         is ToolResultStatus.ERROR
     )
+
+
+def test_permission_tool_proposes_changes_only_from_sovereign_chat(admin):
+    name = "kestrel_admin_set_permissions"
+    tools = {t.name: t for t in admin.get_tools()}
+    assert name in tools
+    assert admin.get_feature_permission_defaults().tool_overrides[name].value == "allow"
+    guide = asyncio.run(admin.kestrel_admin_guide("features"))
+    assert name in guide.confirmation
+    for changes in ({}, None, ["email_send"]):
+        refused = asyncio.run(
+            admin.kestrel_admin_set_permissions("Claw", "EmailFeature", changes)
+        )
+        assert refused.status is ToolResultStatus.ERROR
+    result = asyncio.run(
+        admin.kestrel_admin_set_permissions(
+            "Claw", "EmailFeature", {"email_read": "auto"}
+        )
+    )
+    assert result.status is ToolResultStatus.ERROR
+    if hasattr(PermissionStore, "preview_permission_changes"):
+        assert "sovereign" in result.error.lower()
+    else:
+        assert "Update Kestrel Core" in result.error
+        assert "No request was submitted" in result.error
